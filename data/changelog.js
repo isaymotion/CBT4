@@ -4,6 +4,22 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.0.1',
+    date: '2026-12-25',
+    title: 'Chapters 7 to 12',
+    summary: 'Six more chapters: activity scheduling, Action Plans, treatment planning, structuring sessions, problems in sessions and identifying automatic thoughts.',
+    items: [
+      { type: 'content', text: 'Chapter 7, Activity Scheduling: activity charts, ratings and testing predictions.', href: '#/c/7' },
+      { type: 'content', text: 'Chapter 8, Action Plans: eleven kinds of items, eight ways to raise adherence, and what to do when a plan is not done.', href: '#/c/8' },
+      { type: 'content', text: 'Chapter 9, Treatment Planning: the three phases, goal plans and choosing what to work on.', href: '#/c/9' },
+      { type: 'content', text: 'Chapter 10, Structuring Sessions: the nine steps of a session, from mood check to feedback.', href: '#/c/10' },
+      { type: 'content', text: 'Chapter 11, Problems in Structuring Sessions: from the problem to its likely cause and what to do.', href: '#/c/11' },
+      { type: 'content', text: 'Chapter 12, Identifying Automatic Thoughts: ways to elicit thoughts and tell them apart from emotions and interpretations.', href: '#/c/12' },
+      { type: 'content', text: 'Tagalog concepts, phrases and a worked example for each new chapter (draft, pending review).', href: '#/tagalog' },
+      { type: 'correction', text: 'Fixed a hidden script error when the app was opened offline before the Listen player had been saved.' }
+    ]
+  },
+  {
     version: '1.0.0',
     date: '2026-12-25',
     title: 'First release: Chapters 1 to 6',
