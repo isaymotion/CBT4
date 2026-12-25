@@ -196,16 +196,16 @@
     {"t": "example", "title": "Calling his ex-wife", "text": "Abe blames himself for phoning at a bad time. Judith explores why he called then, whether such harshness is reasonable and whether anyone could always avoid upsetting her. The focus moves to his underlying belief that he should be able to keep people from getting upset with him."},
     {"t": "p", "text": "Clients often make **consistent errors** in thinking, and people with psychiatric disorders often show a systematic negative bias. Naming the error can help the client gain distance."},
     {"t": "table", "title": "Cognitive distortions, with fresh definitions and examples", "head": ["Distortion", "In short", "Example"], "rows": [
-     ["**All-or-nothing** (black-and-white)", "Two boxes only, with nothing in between", "\"I missed one dose, so the whole treatment is ruined.\""],
+     ["**All-or-nothing** (black-and-white, polarized, dichotomous)", "Two boxes only, with no range in between", "\"I missed one dose, so the whole treatment is ruined.\""],
      ["**Catastrophizing** (fortune-telling)", "Forecasting a bad future and ignoring likelier endings", "\"I will freeze at the interview and never be hired anywhere.\""],
-     ["**Disqualifying or discounting the positive**", "Deciding that good things do not count", "\"She praised my cooking only to be polite.\""],
-     ["**Emotional reasoning**", "Treating a strong feeling as proof", "\"I feel guilty, so I must have done something terrible.\""],
-     ["**Labeling**", "Pinning a fixed, sweeping name on a person", "\"I forgot the bill. I am useless.\""],
-     ["**Magnification/minimization**", "Enlarging the bad, shrinking the good, or both", "\"One typo shows I am careless. Finishing early means little.\""],
+     ["**Disqualifying or discounting the positive**", "Deciding, without good reason, that good events, actions or traits do not count", "\"She praised my cooking only to be polite.\""],
+     ["**Emotional reasoning**", "Taking an idea as true because it feels so true, and passing over evidence against it", "\"My family says I help a lot, but I still feel like a burden, so I must be one.\""],
+     ["**Labeling**", "Pinning a fixed, sweeping name on yourself or someone else when the evidence may fit a milder view", "\"I forgot the bill. I am useless.\""],
+     ["**Magnification/minimization**", "Judging yourself, others or a situation by enlarging the bad, shrinking the good, or both", "\"One typo shows I am careless. Finishing early means little.\""],
      ["**Mental filter** (selective abstraction)", "Fixing on one bad detail and losing the whole picture", "\"One guest left early, so the party failed.\""],
-     ["**Mind reading**", "Feeling sure of what others think", "\"My neighbor thinks I am lazy.\""],
-     ["**Overgeneralization**", "Drawing a sweeping conclusion from one event", "\"This plant died. Nothing I care for ever lasts.\""],
-     ["**Personalization**", "Assuming another's bad behavior is about you", "\"The nurse sounded short, so I must have annoyed her.\""],
+     ["**Mind reading**", "Feeling sure of what others think and overlooking likelier possibilities", "\"My neighbor thinks I am lazy.\""],
+     ["**Overgeneralization**", "Drawing a broad negative conclusion that the present situation does not support", "\"This plant died. Nothing I care for ever lasts.\""],
+     ["**Personalization**", "Assuming another's bad behavior is about you and missing more believable reasons for it", "\"The nurse sounded short, so I must have annoyed her.\""],
      ["**Should and must statements** (imperatives)", "Rigid rules for self or others, with the cost of breaking them overrated", "\"I should never need help. Asking is awful.\""],
      ["**Tunnel vision**", "Seeing only what is wrong with a situation", "\"This new job has nothing good: bad hours, bad desk, bad everything.\""]
     ]},
@@ -216,7 +216,7 @@
    ],
    "checks": [
     {"q": "What do you tell clients about distortion categories?", "a": "They overlap, and some automatic thoughts contain more than one."},
-    {"q": "Which distortion treats a strong feeling as proof?", "a": "Emotional reasoning."}
+    {"q": "Which distortion takes an idea as true because it feels so true?", "a": "Emotional reasoning."}
    ]},
   {"id": "s9", "title": "Experiments, self-disclosure and the client's own reply", "pages": "255–257",
    "blocks": [
@@ -341,7 +341,7 @@
   {"id": "c14-23", "q": "What open question does Judith ask to check whether Abe needs more help?", "a": "How he sees the situation now.", "page": 252, "tag": "skills"},
   {"id": "c14-24", "q": "Which distortion views a situation as only success or failure?", "a": "All-or-nothing thinking.", "page": 253, "tag": "concepts"},
   {"id": "c14-25", "q": "What is another name for mental filter?", "a": "Selective abstraction.", "page": 253, "tag": "concepts"},
-  {"id": "c14-26", "q": "Which distortion explains others' negative behavior as your own fault?", "a": "Personalization.", "page": 254, "tag": "concepts"},
+  {"id": "c14-26", "q": "Which distortion assumes that others act badly because of you?", "a": "Personalization.", "page": 254, "tag": "concepts"},
   {"id": "c14-27", "q": "Which distortion is 'I feel like a failure, so I am one'?", "a": "Emotional reasoning.", "page": 255, "tag": "cases"},
   {"id": "c14-28", "q": "What can you ask after an experiment?", "a": "What the client learned or concludes, and what it may mean about self, others or the future.", "page": 256, "tag": "skills"},
   {"id": "c14-29", "q": "How do therapists and clients get better at evaluating thoughts?", "a": "Through repeated practice.", "page": 259, "tag": "concepts"},

@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.0.4',
+    date: '2026-12-25',
+    title: 'Wording checked against the book',
+    summary: 'The cognitive distortions table and the advice on procrastination now follow the book more closely.',
+    items: [
+      { type: 'correction', text: 'Chapter 14: fuller definitions of the cognitive distortions, including what each one overlooks, and a clearer example of emotional reasoning.', href: '#/c/14/guide/s8' },
+      { type: 'correction', text: 'Chapter 8: procrastination now includes how a therapist’s own example can help a client start.', href: '#/c/8/guide/s9' }
+    ]
+  },
+  {
     version: '1.0.3',
     date: '2026-12-25',
     title: 'Chapters 19 to 22 and the appendices',

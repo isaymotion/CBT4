@@ -1,7 +1,7 @@
 /* Offline support: network first, cached copy when offline. Bump VERSION on every publish.
    Cache names MUST start with this app's PREFIX: all isaymotion apps share one origin and one cache storage. */
 const PREFIX = 'cbt4-';
-const VERSION = PREFIX + '1.0.3';
+const VERSION = PREFIX + '1.0.4';
 const CORE = ['./data/howto.js', './js/tour.js', './', './index.html', './js/offline.js', './offline-files.json', './css/app.css', './css/present.css', './js/study.js', './js/app.js', './js/skins.js', './js/listen.js', './js/present.js', './js/present-pptx.js', './js/pptxgen.js', './js/pdf.js', './js/pdf-fonts.js',
   './data/chapters.js', './data/ch01.js', './data/ch02.js', './data/ch03.js', './data/ch04.js', './data/ch05.js', './data/ch06.js',
   './data/ch07.js', './data/ch08.js', './data/ch09.js', './data/ch10.js', './data/ch11.js', './data/ch12.js',

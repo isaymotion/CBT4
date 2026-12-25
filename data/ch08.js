@@ -245,7 +245,7 @@
      ["Taking Caleb to the park", "Brief covert rehearsal finds that leaving the house is the hurdle; she links the trip to being a good aunt and can pack earlier in the day"]
     ]},
     {"t": "p", "text": "**Perfectionism.** Remind the client that identifying thoughts is a skill that improves with practice. For a strong assumption about needing to be perfect, you might plan a deliberately imperfect Thought Record with a time limit."},
-    {"t": "p", "text": "**Procrastination and avoidance.** Depressed clients often struggle to start. Ask about focus: is the client's attention on how he or she feels right now, or on how it will feel once the task is finished? Recalling the goal and why it matters may help too. Self-disclosure about your own way of getting started can normalize this."},
+    {"t": "p", "text": "**Procrastination and avoidance.** Depressed clients often struggle to start. Ask about focus: is the client's attention on how he or she feels right now, or on how it will feel once the task is finished? Recalling the goal and why it matters may help too. Self-disclosure about your own way of getting started can normalize the struggle and show the client something to try: Judith tells Abe that the moments before a task feel worst, and that she lets herself quit after 10 minutes."},
     {"t": "key", "text": "Name the thought, rehearse the task and shrink it until the client can test what really happens."}
    ],
    "checks": [
