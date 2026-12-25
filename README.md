@@ -4,7 +4,7 @@ A study app for psychiatry residents, built chapter by chapter from *Cognitive B
 
 Plain HTML, CSS and JavaScript. No build step, no accounts, no tracking. It runs on GitHub Pages and works offline after the first visit.
 
-**Version 1.0.4** covers the whole book: Chapters 1 to 22 and Appendices B to D. Appendix A is a list of resources, so its row opens the Beck Institute resource page.
+**Version 1.1.0** adds the Labs: 90 practice items in eight drills (automatic thoughts and beliefs) and a conceptualization studio with six cases to build and a blank diagram. The whole book is in the app: Chapters 1 to 22 and Appendices B to D. Appendix A is a list of resources, so its row opens the Beck Institute resource page.
 
 ## What's in each chapter
 
@@ -22,6 +22,7 @@ Plain HTML, CSS and JavaScript. No build step, no accounts, no tracking. It runs
 - Home with Continue, today's review and a tip of the day
 - Daily review (all due cards and up to 20 new ones a day), mixed quiz, and a Mistakes pile that clears when you answer right
 - High yield for all chapters with one PDF, glossary, clinical tips, Abe and Maria's story in chapter order, all skill checklists, Tagalog concept list
+- Labs: short drills on automatic thoughts and beliefs, and a conceptualization studio (build a case from its pieces, or fill in a blank diagram that stays on the device)
 - Search across chapters, sections, high yield, cards, questions, glossary, tips and Tagalog
 - Section list beside the text on wide screens, or a "Jump to a section" bar (choice in Aa)
 - How to Use guide with a tour, What's new, text size, light and dark, 12 colours, full screen
@@ -41,6 +42,7 @@ css/app.css             look and layout
 css/present.css         slides (shared with Stahl, Kaplan and DSM-5-TR)
 js/app.js               shell: menu, search, theme, history, backup, router
 js/study.js             all study screens
+js/labs.js              Labs: drills and the conceptualization studio
 js/listen.js            turns this app's text into speech tracks
 js/present.js           slide engine (shared; two changes, see below)
 js/present-pptx.js      PowerPoint export (shared), with js/pptxgen.js (library)
@@ -51,6 +53,7 @@ js/tour.js              shared, do not change
 data/chapters.js        the book's table of contents
 data/ch01.js … ch22.js  study content, one file per chapter
 data/appB.js … appD.js  Appendices B to D, same shape as a chapter
+data/labs.js            Labs practice items and studio cases
 data/howto.js           How to Use topics and tour steps
 data/changelog.js       What's new
 data/app-meta.js, hospital.js, strings.js

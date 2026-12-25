@@ -4,6 +4,21 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.1.0',
+    date: '2026-12-25',
+    title: 'Labs: practise the skills',
+    summary: 'Short practice rounds on automatic thoughts and beliefs, and a studio where you build a case conceptualization piece by piece.',
+    items: [
+      { type: 'feature', text: 'Automatic thoughts lab: sort situation, thought and emotion; find the thought when a client is stuck; name the distortion; match each Socratic question to its purpose.', href: '#/labs/thoughts' },
+      { type: 'feature', text: 'Beliefs lab: tell the levels of belief apart, name the category of a core belief, follow the downward arrow step by step, and decide whether to work on a belief now.', href: '#/labs/beliefs' },
+      { type: 'feature', text: 'Conceptualization studio: build problem-based and strengths-based cases for Abe and two practice clients, and mark your own guesses with a “?”.', href: '#/labs/studio' },
+      { type: 'feature', text: 'Blank diagram for your own practice. It stays on this device. Do not type anything that could identify a real person.', href: '#/labs/studio/blank' },
+      { type: 'update', text: 'Every lab answer is explained with the book page, and items you miss wait under Try again.', href: '#/labs' },
+      { type: 'correction', text: 'Tables with three or more columns, such as the cognitive distortions in Chapter 14, now show every column on a phone.', href: '#/c/14/guide/s8' },
+      { type: 'update', text: 'How to Use has a new topic and tour for the Labs.', href: '#/how-to-use/labs' }
+    ]
+  },
+  {
     version: '1.0.4',
     date: '2026-12-25',
     title: 'Wording checked against the book',

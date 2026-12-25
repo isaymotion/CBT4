@@ -3,7 +3,7 @@
 window.HOWTO = {
   prefix: 'cbab:v1:',
   restore: ['last'],   // tours open Chapter 1; put the reader's own place back afterwards
-  quick: ['around', 'chapter', 'review', 'quiz', 'display', 'backup'],
+  quick: ['around', 'chapter', 'review', 'quiz', 'labs', 'display', 'backup'],
   topics: [
     {
       id: 'chapter', title: 'Study a chapter', summary: 'Pre-test, guide, check yourself, post-test',
@@ -72,6 +72,20 @@ window.HOWTO = {
       tour: [
         { at: '#/c/1', target: ['.toolbar a[href="#/c/1/present"]', { sel: '.toolbar', title: 'Present', text: 'Slide this row to the left and tap Present to show the chapter as slides.' }], title: 'Present', text: 'Shows the chapter as slides, ready for a report or a teaching session.' },
         { at: '#/c/1', target: '.listen-btn', optional: true, title: 'Listen', text: 'Reads this page aloud while you do something else.' }
+      ]
+    },
+    {
+      id: 'labs', title: 'Practise in the Labs', summary: 'Short drills and a case to build',
+      body: [
+        'Tap **Labs** in the menu or on Home. Each drill is a short round, and every answer is explained with the book page.',
+        { steps: ['Pick a drill, for example **Sort it** or **Which level?**.', 'Choose your answer. You can also press A, B, C or D on a keyboard.', 'Read why, then tap **Next**. Items you miss wait under **Try again**.'] },
+        'In **Name the distortion**, some items accept two answers, because the categories overlap.',
+        'In the **Conceptualization studio**, put each piece of a case in its box. For the practice clients, also say whether a piece is still your guess and needs a “?”.',
+        { note: '**Blank diagram** is for your own practice. Do not type anything that could identify a real person. It stays on this device, and it is included if you export a backup.' }
+      ],
+      tour: [
+        { quick: true, at: '#/labs', target: '#lab-thoughts .row', title: 'Practise a skill', text: 'Each drill is a short round. Every answer is explained, with the book page.' },
+        { at: '#/labs', target: '#lab-studio .row', title: 'Build a case', text: 'Put each piece of a case in its box, and mark your own guesses with a question mark.' }
       ]
     },
     {

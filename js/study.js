@@ -161,8 +161,9 @@ window.CBB_STUDY = function (app) {
   function title(b) { return b.title ? '<p class="blk__t">' + esc(b.title) + '</p>' : ''; }
   function box(kind, ttl, html) { return '<div class="callout callout--' + kind + '"><p class="callout__title">' + esc(ttl) + '</p>' + html + '</div>'; }
   function tableHTML(b, u) {
-    return '<div class="table-wrap" tabindex="0" role="region" aria-label="' + esc(plain(b.title) || 'Table') + '"><table><thead><tr>' + arr(b.head).map(function (h) { return '<th scope="col">' + fmt(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      arr(b.rows).map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + fmt(x, u) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    var hd = arr(b.head), wide = hd.length > 2;   // 3 or more columns: stacked into one block per row on phones (css .table-wrap--stack)
+    return '<div class="table-wrap' + (wide ? ' table-wrap--stack' : '') + '" tabindex="0" role="region" aria-label="' + esc(plain(b.title) || 'Table') + '"><table><thead><tr>' + hd.map(function (h) { return '<th scope="col">' + fmt(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      arr(b.rows).map(function (r) { return '<tr>' + r.map(function (x, i) { return '<td' + (wide && hd[i] ? ' data-label="' + esc(plain(hd[i])) + '"' : '') + '>' + fmt(x, u) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function blockHTML(b, u) {
     function li(x) { return '<li>' + fmt(x, u) + '</li>'; }

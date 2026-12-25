@@ -109,6 +109,7 @@
      {label, href, icon, group}  Optional: tile:false (keep off the home grid), badge:'news' (unseen What's new count),
      tkey:'nav.x' (label comes from data/strings.js). The "Other apps" group is added after these from window.APP_LINKS. ===== */
   var STUDY = null;   // js/study.js, filled in below under APP VIEWS
+  var LABS = null;    // js/labs.js, same
   function smeta(k) { return function () { return STUDY ? STUDY.meta[k]() : ''; }; }
   var NAV = [
     { label: 'Home', tkey: 'nav.home', href: '#/', icon: 'home', group: 'Start', tile: false },
@@ -119,6 +120,7 @@
     { label: 'High yield', tkey: 'nav.highYield', href: '#/high-yield', icon: 'star', group: 'Study', meta: smeta('hy') },
     { label: 'Mistakes', tkey: 'nav.mistakes', href: '#/mistakes', icon: 'redo', group: 'Study', meta: smeta('mistakes') },
     { label: 'Glossary', tkey: 'nav.glossary', href: '#/glossary', icon: 'abc', group: 'Study', meta: smeta('glossary') },
+    { label: 'Labs', href: '#/labs', icon: 'flask', group: 'Practise', meta: function () { return LABS ? LABS.meta() : ''; } },
     { label: 'Clinical tips', tkey: 'nav.tips', href: '#/tips', icon: 'bulb', group: 'Practise', meta: smeta('tips') },
     { label: 'Abe and Maria', tkey: 'nav.clients', href: '#/clients', icon: 'users', group: 'Practise', meta: smeta('clients') },
     { label: 'Can you do this?', tkey: 'nav.skills', href: '#/skills', icon: 'check', group: 'Practise', meta: smeta('skills') },
@@ -723,11 +725,13 @@
      3. Optional: add rows to SEARCH_INDEX, an entry to TITLES, and AFTER.birthdays = function () { ... } to wire events.
      This app keeps its study screens in js/study.js; add the NAV entry above and the screen there. */
   /* The study screens live in js/study.js (loaded before this file). */
-  if (window.CBB_STUDY) STUDY = window.CBB_STUDY({
+  var APP_API = {
     store: store, esc: esc, t: t, tf: tf, icon: icon, ICONS: ICONS, crumb: crumb, main: main, shuffle: shuffle, escRe: escRe, headerH: headerH,
     VIEWS: VIEWS, AFTER: AFTER, TITLES: TITLES, SEARCH_INDEX: SEARCH_INDEX, META: META, ATTRIBUTION: ATTRIBUTION, APP_NAME: APP_NAME,
     route: function (o) { route(o); }, missingView: missingView
-  });
+  };
+  if (window.CBB_STUDY) STUDY = window.CBB_STUDY(APP_API);
+  if (window.CBB_LABS_INIT) LABS = window.CBB_LABS_INIT(APP_API);   // practice labs: js/labs.js + data/labs.js
 
   /* ===== Router ===== */
   function parts() {
@@ -757,7 +761,8 @@
       fromHistory = false;
     }
     var html, title, args = p.slice(1);
-    if (STUDY) STUDY.leave();                                 // stop the section spy, a running quiz or the slides
+    if (STUDY) STUDY.leave();
+    if (LABS) LABS.leave();                                 // stop the section spy, a running quiz or the slides
     if (key !== 'missing' && Object.prototype.hasOwnProperty.call(VIEWS, key) && typeof VIEWS[key] === 'function') {
       html = VIEWS[key].apply(null, args); title = titleFor(key, args);
     } else {
