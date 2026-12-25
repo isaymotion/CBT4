@@ -175,13 +175,13 @@
     var slides = decks[mode], i = Math.max(0, Math.min(slides.length - 1, (parseInt(at, 10) || 1) - 1));
     var shown = 0, notes = false, list = false, began = 0, clock = null, touch = null, black = false, big = 1, pw = null, busy = '';
     A.setView(key, '<div class="pm" id="pm" tabindex="-1" role="region" aria-label="Present mode"></div>');
-    document.title = 'Ch ' + ch.number + ' Present mode — ' + A.APP;
+    document.title = (ch.kind === 'Appendix' ? 'App ' : 'Ch ') + ch.number + ' Present mode — ' + A.APP;
     document.body.classList.add('is-teaching');
     var box = main.querySelector('#pm');
 
     function hidden(s) { return s.ans ? 1 : s.blanks ? box.querySelectorAll('.pm__body li strong').length : 0; }
     function body(s) {
-      if (s.kind === 'start') return '<div class="pm-title"><p class="pm-tag">' + esc(A.BOOK) + (ch.pages ? ' · pp. ' + esc(one && one.sec.pages || ch.pages) : '') + '</p><p class="pm-title__n">Chapter ' + ch.number + (one ? ' · ' + esc(ch.short || ch.title) : '') + '</p><h1>' + esc(one ? one.sec.title : ch.title) + '</h1>' +
+      if (s.kind === 'start') return '<div class="pm-title"><p class="pm-tag">' + esc(A.BOOK) + (ch.pages ? (/–/.test(one && one.sec.pages || ch.pages) ? ' · pp. ' : ' · p. ') + esc(one && one.sec.pages || ch.pages) : '') + '</p><p class="pm-title__n">' + (ch.kind || 'Chapter') + ' ' + ch.number + (one ? ' · ' + esc(ch.short || ch.title) : '') + '</p><h1>' + esc(one ? one.sec.title : ch.title) + '</h1>' +
         '<div class="pm-len" role="group" aria-label="Length">' + LENS.map(function (m) { if (decks[m[0]].length < 3) return ''; return '<button type="button" data-len="' + m[0] + '" aria-pressed="' + (m[0] === mode) + '"><b>' + m[1] + '</b><span>' + decks[m[0]].length + ' slides · about ' + minutes(decks[m[0]].length) + ' min</span></button>'; }).join('') + '</div>' +
         (only || nParts < 2 ? '' : '<div class="pm-parts" role="group" aria-label="Parts to include"><p>Parts to include</p>' + ch.guide.parts.map(function (p, k) { return '<button type="button" data-part="' + k + '" aria-pressed="' + (skip.indexOf(k) < 0) + '">' + esc(p.title) + '</button>'; }).join('') + '</div>') +
         '<div class="pm-opts"><label>Time limit <select data-limit>' + [0, 5, 7, 10, 15, 20, 30, 45, 60].map(function (n) { return '<option value="' + n + '"' + (n === (prefs.limit || 0) ? ' selected' : '') + '>' + (n ? n + ' min' : 'None') + '</option>'; }).join('') + '</select></label>' +
@@ -189,7 +189,7 @@
         '<p class="pm-msg" role="status">' + busy + '</p>' +
         (finePtr ? '<p class="pm-keys"><kbd>Space</kbd> next <kbd>←</kbd> <kbd>→</kbd> move <kbd>S</kbd> slides <kbd>N</kbd> notes <kbd>P</kbd> presenter window <kbd>F</kbd> full screen <kbd>B</kbd> black screen <kbd>+</kbd> <kbd>−</kbd> text size</p>' : '') +
         '<p class="pm-title__f">' + (ch.section === 3 ? 'Section III: proposals and measures for further study, not official diagnoses. ' : '') + esc(FOOT) + '</p></div>';
-      if (s.kind === 'end') return '<div class="pm-title"><h1>Questions?</h1><p class="pm-title__n">Chapter ' + ch.number + ' · ' + esc(one ? one.sec.title : ch.short || ch.title) + '</p><p class="pm-title__f">' + esc(A.ATTRIBUTION || '') + '<br>' + esc(END) + '</p></div>';
+      if (s.kind === 'end') return '<div class="pm-title"><h1>Questions?</h1><p class="pm-title__n">' + (ch.kind || 'Chapter') + ' ' + ch.number + ' · ' + esc(one ? one.sec.title : ch.short || ch.title) + '</p><p class="pm-title__f">' + esc(A.ATTRIBUTION || '') + '<br>' + esc(END) + '</p></div>';
       return (s.kind === 'part' ? '<p class="pm-tag">' + (s.part === 'Check the room' ? 'Practice' : 'Next') + '</p>' : s.tag ? '<p class="pm-tag">' + esc(s.tag) + '</p>' : '') +
         '<h2>' + fmt(s.h) + (s.code ? ' <span class="dx-code">' + esc(s.code) + '</span>' : '') + (s.of ? ' <small>' + s.of + '</small>' : '') + '</h2>' + s.html + (s.ans ? '<div class="pm-ans" hidden>' + s.ans + '</div>' : '');
     }
@@ -280,9 +280,9 @@
       var deck = slides, label = LENS.filter(function (m) { return m[0] === mode; })[0][1];
       say('Preparing the PowerPoint file…');
       script('js/pptxgen.js').then(function () { return script('js/present-pptx.js'); }).then(function () {
-        return SP.presentPptx({ slides: deck, ch: ch, title: one ? one.sec.title : ch.title, over: 'Chapter ' + ch.number + (one ? ': ' + (ch.short || ch.title) : ''), book: A.BOOK, app: A.APP, foot: FOOT, end: END, by: A.ATTRIBUTION, body: body, fmt: fmt, plain: plain, progress: function (n) { say('Building slide ' + n + ' of ' + deck.length + '…'); } });
+        return SP.presentPptx({ slides: deck, ch: ch, title: one ? one.sec.title : ch.title, over: (ch.kind || 'Chapter') + ' ' + ch.number + (one ? ': ' + (ch.short || ch.title) : ''), book: A.BOOK, app: A.APP, foot: FOOT, end: END, by: A.ATTRIBUTION, body: body, fmt: fmt, plain: plain, progress: function (n) { say('Building slide ' + n + ' of ' + deck.length + '…'); } });
       }).then(function (blob) {
-        var name = (A.APP + ' - Ch ' + ch.number + ' ' + (one ? one.sec.title : ch.short || ch.title) + ' - ' + label).replace(/[^\w .()-]+/g, ' ').replace(/\s+/g, ' ').slice(0, 110) + '.pptx', file = null;
+        var name = (A.APP + (ch.kind === 'Appendix' ? ' - App ' : ' - Ch ') + ch.number + ' ' + (one ? one.sec.title : ch.short || ch.title) + ' - ' + label).replace(/[^\w .()-]+/g, ' ').replace(/\s+/g, ' ').slice(0, 110) + '.pptx', file = null;
         try { file = new File([blob], name, { type: blob.type }); } catch (e) { /* old browser */ }
         function down() { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 4000); }
         busy = '';

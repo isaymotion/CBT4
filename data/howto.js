@@ -8,7 +8,7 @@ window.HOWTO = {
     {
       id: 'chapter', title: 'Study a chapter', summary: 'Pre-test, guide, check yourself, post-test',
       body: [
-        'Tap **Chapters** and pick one. Chapters marked **Coming** arrive in later updates.',
+        'Tap **Chapters** and pick one. The appendices are at the end of the list and work the same way.',
         { steps: ['Start the **Pre-test**. It shows no answers, only the sections to look out for.', 'Read one section. Tap a dotted word to see what it means.', 'Answer the questions under **Check yourself**, then tap **Mark section as read**.', 'When you finish, take the **Post-test**. The guide shows how much your score changed.'] },
         '**Jump to a section** takes you straight to one part. On a wide screen the list stays beside the text; you can change that in **Aa**, under **Section list**.',
         'At the end of each guide, **Can you do this?** lists the skills to try. Tick one when you have really tried it.'

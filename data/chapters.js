@@ -1,6 +1,7 @@
 /* The whole book, in order. Study content for a chapter lives in data/chNN.js (one file per chapter).
    A chapter counts as ready when its file is loaded; every other row shows as "coming".
-   To add a chapter: 1) drop in data/chNN.js  2) add its script tag in index.html  3) add it to CORE in sw.js. Nothing changes here. */
+   To add a chapter: 1) drop in data/chNN.js  2) add its script tag in index.html  3) add it to CORE in sw.js. Nothing changes here.
+   Appendices work the same way (data/appB.js and so on): n above 100 keeps them after the chapters, and label is the letter shown. */
 window.CBB_BOOK = {
   title: 'Cognitive Behavior Therapy: Basics and Beyond',
   edition: '3rd edition',
@@ -32,7 +33,7 @@ window.CBB_BOOK = {
     { n: 22, title: 'Problems in Therapy', page: 365 }
   ],
   appendices: [
-    { n: 'A', title: 'CBT Resources', page: 377 },
+    { n: 'A', title: 'CBT Resources', page: 377, href: 'https://beckinstitute.org/CBTresources', note: 'opens the Beck Institute resource page' },
     { n: 'B', title: 'Beck Institute Case Write-Up', page: 379 },
     { n: 'C', title: 'Steps in the AWARE Technique', page: 386 },
     { n: 'D', title: 'Restructuring the Meaning of Early Memories through Experiential Techniques', page: 387 }

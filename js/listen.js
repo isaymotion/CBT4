@@ -20,9 +20,9 @@
     return out;
   }
   function track(n, kind) {
-    var c = A.chapterOf(n), id = 'ch' + ('0' + c.n).slice(-2);
-    if (kind === 'hy') return { key: id + '/high-yield', title: 'Chapter ' + c.n + ' high yield', sections: A.hyTopics(c).map(function (g) { return { id: g.id, title: plain(g.topic), items: g.items.map(function (x) { return dot(x.text); }) }; }) };
-    return { key: id + '/guide', title: 'Chapter ' + c.n + ' study guide', sections: [{ id: 'intro', title: 'Introduction', items: [dot('Chapter ' + c.n + ': ' + plain(c.title)), dot(c.strapline), 'After this chapter you can:'].concat(arr(c.objectives).map(dot)) }].concat(arr(c.sections).map(function (s) {
+    var c = A.chapterOf(n), id = c.label ? 'app' + c.label : 'ch' + ('0' + c.n).slice(-2);
+    if (kind === 'hy') return { key: id + '/high-yield', title: A.chNo(c) + ' high yield', sections: A.hyTopics(c).map(function (g) { return { id: g.id, title: plain(g.topic), items: g.items.map(function (x) { return dot(x.text); }) }; }) };
+    return { key: id + '/guide', title: A.chNo(c) + ' study guide', sections: [{ id: 'intro', title: 'Introduction', items: [dot(A.chNo(c) + ': ' + plain(c.title)), dot(c.strapline), 'After this ' + (c.label ? 'appendix' : 'chapter') + ' you can:'].concat(arr(c.objectives).map(dot)) }].concat(arr(c.sections).map(function (s) {
       return { id: s.id, title: plain(s.title), items: arr(s.blocks).reduce(function (a, b) { return a.concat(blockItems(b)); }, []) };
     })) };
   }

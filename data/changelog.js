@@ -4,6 +4,23 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.0.3',
+    date: '2026-12-25',
+    title: 'Chapters 19 to 22 and the appendices',
+    summary: 'The whole book is now in the app: the last four chapters, Abe’s case write-up, the AWARE steps and restructuring early memories.',
+    items: [
+      { type: 'content', text: 'Chapter 19, Additional Techniques: emotion regulation, problem solving, decisions, graded tasks, exposure, role play and pie charts.', href: '#/c/19' },
+      { type: 'content', text: 'Chapter 20, Imagery: ways to create positive images and to respond to distressing ones.', href: '#/c/20' },
+      { type: 'content', text: 'Chapter 21, Termination and Relapse Prevention: spacing sessions, self-therapy, setbacks and booster sessions.', href: '#/c/21' },
+      { type: 'content', text: 'Chapter 22, Problems in Therapy: how to find a problem, understand it and choose what to do.', href: '#/c/22' },
+      { type: 'content', text: 'Appendix B: how a case write-up is built, with Abe as the example.', href: '#/c/102' },
+      { type: 'content', text: 'Appendix C: the steps of the AWARE technique for anxiety.', href: '#/c/103' },
+      { type: 'content', text: 'Appendix D: restructuring the meaning of early memories.', href: '#/c/104' },
+      { type: 'feature', text: 'Appendices have their own guide, high yield, cards, quiz, PDF, slides and Listen, like the chapters.', href: '#/chapters' },
+      { type: 'content', text: 'Tagalog concepts, phrases and a worked example for the new chapters and for Appendices C and D (draft, pending review).', href: '#/tagalog' }
+    ]
+  },
+  {
     version: '1.0.2',
     date: '2026-12-25',
     title: 'Chapters 13 to 18',

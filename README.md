@@ -4,7 +4,7 @@ A study app for psychiatry residents, built chapter by chapter from *Cognitive B
 
 Plain HTML, CSS and JavaScript. No build step, no accounts, no tracking. It runs on GitHub Pages and works offline after the first visit.
 
-**Version 1.0.2** covers Chapters 1 to 18. Chapters 19 to 22 and Appendices A to D are listed as "Coming".
+**Version 1.0.3** covers the whole book: Chapters 1 to 22 and Appendices B to D. Appendix A is a list of resources, so its row opens the Beck Institute resource page.
 
 ## What's in each chapter
 
@@ -42,14 +42,15 @@ css/present.css         slides (shared with Stahl, Kaplan and DSM-5-TR)
 js/app.js               shell: menu, search, theme, history, backup, router
 js/study.js             all study screens
 js/listen.js            turns this app's text into speech tracks
-js/present.js           slide engine (shared; one change, see below)
+js/present.js           slide engine (shared; two changes, see below)
 js/present-pptx.js      PowerPoint export (shared), with js/pptxgen.js (library)
 js/pdf.js               PDF generator, with js/pdf-fonts.js (fonts)
 js/skins.js             shared, do not change
 js/offline.js           shared, do not change
 js/tour.js              shared, do not change
 data/chapters.js        the book's table of contents
-data/ch01.js … ch18.js  study content, one file per chapter
+data/ch01.js … ch22.js  study content, one file per chapter
+data/appB.js … appD.js  Appendices B to D, same shape as a chapter
 data/howto.js           How to Use topics and tour steps
 data/changelog.js       What's new
 data/app-meta.js, hospital.js, strings.js
@@ -67,11 +68,13 @@ icons/                  app icons
 
 ## How to add a chapter
 
-1. Put the new file in `data/`, for example `data/ch19.js`. It pushes one chapter object onto `window.CBB_CHAPTERS`, in the same shape as `data/ch01.js`.
-2. Add its line in `index.html`, under the other chapter files: `<script src="data/ch19.js"></script>`
-3. Add `'./data/ch19.js'` to `CORE` in `sw.js`.
+1. Put the new file in `data/`, for example `data/ch23.js`. It pushes one chapter object onto `window.CBB_CHAPTERS`, in the same shape as `data/ch01.js`.
+2. Add its line in `index.html`, under the other chapter files: `<script src="data/ch23.js"></script>`
+3. Add `'./data/ch23.js'` to `CORE` in `sw.js`.
 
 The chapter list, cards, quizzes, glossary, search, Tagalog, PDFs, slides and Listen pick it up by themselves. Then do the release steps below. The About page counts the ready chapters by itself.
+
+An appendix is a chapter object with `n` above 100 (102 for B, 103 for C, 104 for D) and a `label` with its letter. Its card and question ids use the letter (`cB-01`, `qB-01`).
 
 ## Every release
 
@@ -84,7 +87,7 @@ Storage keys start with `cbab:v1:` and cache names with `cbt4-`. All isaymotion 
 ## Notes
 
 - **Listen** loads the shared player from `https://isaymotion.github.io/isabella-voice/voice.js` when the app starts. It is optional: with no connection on a first visit the button does not show and everything else works. Later it comes from the offline cache, and the device voice needs no internet.
-- **Present** uses the same engine as Stahl, Kaplan Study and DSM-5-TR. One line differs: Exit does not leave the browser's full screen while the app's own full screen view is on.
+- **Present** uses the same engine as Stahl, Kaplan Study and DSM-5-TR. Two things differ: Exit does not leave the browser's full screen while the app's own full screen view is on, and titles can say "Appendix" instead of "Chapter".
 - Card ids (`c1-01`), question ids (`q1-01`) and section ids (`s1`) hold people's progress. Do not renumber them after release.
 - The official worksheets and session videos are at [beckinstitute.org/CBTresources](https://beckinstitute.org/CBTresources). The app describes them and does not copy them.
 

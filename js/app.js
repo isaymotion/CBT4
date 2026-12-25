@@ -685,7 +685,7 @@
         '<li>This is an independent study aid for psychiatry residents. It is not affiliated with or endorsed by the author, Guilford Press or the Beck Institute.</li>' +
         '<li>The official worksheets and session videos that go with the book are on the Beck Institute website: <a href="https://beckinstitute.org/CBTresources" target="_blank" rel="noopener">beckinstitute.org/CBTresources</a>. They are described here, not copied.</li>' +
         '<li>The Tagalog concepts, phrases and examples are drafts, pending Dr. Navarro’s review.</li>' +
-        ((window.CBB_CHAPTERS || []).length < window.CBB_BOOK.chapters.length ? '<li>Chapters 1 to ' + (window.CBB_CHAPTERS || []).length + ' are ready so far. The rest of the book follows in later updates.</li>' : '') +
+        ((window.CBB_CHAPTERS || []).filter(function (c) { return !c.label; }).length < window.CBB_BOOK.chapters.length ? '<li>Chapters 1 to ' + (window.CBB_CHAPTERS || []).length + ' are ready so far. The rest of the book follows in later updates.</li>' : '') +
         '<li>Your progress stays in this browser. There are no accounts and no tracking, and the app never asks for patient details.</li></ul></div>' +
       '<h2>' + esc(t('about.tips')) + '</h2><div class="card"><ul class="prose" style="margin:0;padding-left:1.2em">' +
         [1, 2, 3, 4, 5].map(function (i) { return '<li>' + rich(t('about.tip' + i)) + '</li>'; }).join('') +

@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'CBT Basics and Beyond',
   short: 'CBT Basics',
   tagline: 'Beck\'s CBT, chapter by chapter',
-  version: '1.0.2',
+  version: '1.0.3',
   repo: 'cbt4',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };

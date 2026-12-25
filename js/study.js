@@ -15,7 +15,12 @@ window.CBB_STUDY = function (app) {
   /* ---------- small helpers ---------- */
   function arr(x) { return Array.isArray(x) ? x : []; }
   function chOf(n) { n = Number(n); for (var i = 0; i < CH.length; i++) if (CH[i].n === n) return CH[i]; return null; }
-  function chName(c) { return 'Chapter ' + c.n + ': ' + c.title; }
+  /* An appendix is stored like a chapter, with n above 100 (its place in the list) and a label such as 'B' (what the reader sees). */
+  function lab(c) { return c.label || c.n; }
+  function chKind(c) { return c.label ? 'Appendix' : 'Chapter'; }
+  function chNo(c) { return chKind(c) + ' ' + lab(c); }
+  function chSh(n) { var c = chOf(n); return (c && c.label ? 'App. ' : 'Ch. ') + (c ? lab(c) : n); }
+  function chName(c) { return chNo(c) + ': ' + c.title; }
   function rng(p) { return String(p).replace(/\s*–\s*/g, '\u2060–\u2060'); }   // keep a page range on one line
   function pg(p) { return p ? ' <span class="pg">p.&nbsp;' + esc(p) + '</span>' : ''; }
   function pgs(p) { return p ? ' <span class="pg">' + (/[–-]/.test(p) ? 'pp.' : 'p.') + '&nbsp;' + esc(p) + '</span>' : ''; }
@@ -84,7 +89,7 @@ window.CBB_STUDY = function (app) {
     var g = GL_MAP[k]; if (!g) return;
     var u = g.uses.filter(function (x) { return x.ch === NOWCH; })[0] || g.uses[0], box = document.getElementById('defpop');
     if (!box) { box = document.createElement('div'); box.id = 'defpop'; box.className = 'defpop'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Definition'); document.body.appendChild(box); }
-    box.innerHTML = '<div class="defpop__in"><p class="defpop__t">' + esc(g.term) + ' <span class="pg">Ch. ' + u.ch + ', p.&nbsp;' + esc(u.page) + '</span></p><p class="defpop__d">' + fmt(u.def) + '</p><p class="defpop__a"><a href="#/glossary/' + encodeURIComponent(g.key) + '">Open in glossary</a><button type="button" class="btn" data-defclose>Close</button></p></div>';
+    box.innerHTML = '<div class="defpop__in"><p class="defpop__t">' + esc(g.term) + ' <span class="pg">' + chSh(u.ch) + ', p.&nbsp;' + esc(u.page) + '</span></p><p class="defpop__d">' + fmt(u.def) + '</p><p class="defpop__a"><a href="#/glossary/' + encodeURIComponent(g.key) + '">Open in glossary</a><button type="button" class="btn" data-defclose>Close</button></p></div>';
     box.hidden = false;
     var b = find('[data-defclose]', box); if (b) b.focus({ preventScroll: true });
   }
@@ -259,28 +264,31 @@ window.CBB_STUDY = function (app) {
   VIEWS.chapters = function () {
     var last = store.get('last', null), here = last && last.n;
     function comingRow(num, x) { return '<div class="row row--ch row--soon"><span class="row__num">' + esc(num) + '</span><span><h3>' + esc(x.title) + '</h3><p>From p. ' + x.page + ' · coming in a later update</p></span><span class="badge badge--soft">Coming</span></div>'; }
-    return page(head('Chapters', BOOK.title + ', ' + BOOK.edition + ' (' + BOOK.author + ', ' + BOOK.year + '). Paraphrased study guides with the book page beside every point.') +
-      '<div class="stack">' + BOOK.chapters.map(function (x) {
-        var c = chOf(x.n); if (!c) return comingRow(x.n, x);
+    function row(c, x) {
+        if (!c) return comingRow(x.n, x);
         var k = counts(c.n), r = readCount(c), n = arr(c.sections).length, b = best(c.n);
-        return '<a class="row row--ch" href="#/c/' + c.n + '"><span class="row__num">' + c.n + '</span><span><h3>' + esc(c.title) + '</h3><p>pp. ' + esc(c.pages) + '</p>' +
+        return '<a class="row row--ch" href="#/c/' + c.n + '"><span class="row__num">' + lab(c) + '</span><span><h3>' + esc(c.title) + '</h3><p>' + (/–/.test(c.pages) ? 'pp. ' : 'p. ') + esc(c.pages) + '</p>' +
           '<p class="row__meta">' + r + ' of ' + n + ' sections read · ' + k.learned + ' of ' + k.total + ' cards learned · ' + (b === undefined ? 'quiz not taken' : 'best quiz ' + b + '%') + '</p>' + meter(pct(r, n)) + '</span>' +
           (r === n ? '<span class="badge badge--ok">Read</span>' : here === c.n ? '<span class="badge badge--soft">Reading</span>' : '') + '</a>';
-      }).join('') + '</div><h2>Appendices</h2><div class="stack">' + BOOK.appendices.map(function (x) { return comingRow(x.n, x); }).join('') + '</div>' +
+    }
+    return page(head('Chapters', BOOK.title + ', ' + BOOK.edition + ' (' + BOOK.author + ', ' + BOOK.year + '). Paraphrased study guides with the book page beside every point.') +
+      '<div class="stack">' + BOOK.chapters.map(function (x) { return row(chOf(x.n), x); }).join('') + '</div><h2>Appendices</h2><div class="stack">' + BOOK.appendices.map(function (x) {
+        return x.href ? '<a class="row row--ch" href="' + esc(x.href) + '" target="_blank" rel="noopener"><span class="row__num">' + esc(x.n) + '</span><span><h3>' + esc(x.title) + '</h3><p>p. ' + x.page + ' · ' + esc(x.note) + '</p></span></a>' : row(CH.filter(function (c) { return c.label === x.n; })[0], x);
+      }).join('') + '</div>' +
       '<h2>How to study a chapter</h2><div class="card"><ol class="steps"><li>Take the pre-test first. A low score is fine: it shows you what to look for.</li><li>Read the guide one section at a time and answer <strong>Check yourself</strong> before you go on. Tap any dotted word for its meaning.</li><li>Do a few flashcards each day from <strong>Review</strong>, even after you finish the chapter.</li><li>Take the quiz, clear your mistakes, then take the post-test and compare.</li><li>Tick off <strong>Can you do this?</strong> when you have really tried the skill, then practise the Tagalog phrases aloud.</li></ol></div>');
   };
 
   /* ---------- One chapter: #/c/<n>/<tool>/<target> ---------- */
   var TOOLS = [['guide', 'Guide'], ['hy', 'High yield'], ['cards', 'Cards'], ['quiz', 'Quiz'], ['tagalog', 'Tagalog'], ['present', 'Present']];
   function toolbar(c, cur) {
-    return '<nav class="toolbar no-print" aria-label="Chapter tools"><div class="toolbar__in">' + TOOLS.map(function (x) {
+    return '<nav class="toolbar no-print" aria-label="Chapter tools"><div class="toolbar__in">' + TOOLS.filter(function (x) { return x[0] !== 'tagalog' || c.tagalog; }).map(function (x) {
       return '<a class="filter" href="#/c/' + c.n + (x[0] === 'guide' ? '' : '/' + x[0]) + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + x[1] + '</a>';
     }).join('') + (cur === 'guide' || cur === 'hy' ? '<span data-listen-slot="' + c.n + '/' + cur + '"></span>' : '') + '</div></nav>';
   }
-  function chHead(c, sub) { return head(chName(c), sub || 'Book pages ' + rng(c.pages), ['#/chapters', 'Chapters']); }
+  function chHead(c, sub) { return head(chName(c), sub || (/–/.test(c.pages) ? 'Book pages ' : 'Book page ') + rng(c.pages), ['#/chapters', 'Chapters']); }
   TITLES.c = function (n, tool) {
     var c = chOf(n), x = { pre: 'Pre-test', post: 'Post-test' }; TOOLS.forEach(function (y) { x[y[0]] = y[1]; });
-    return c ? 'Ch ' + c.n + ' ' + (x[tool || 'guide'] || '') : 'Chapter';
+    return c ? (c.label ? 'App ' : 'Ch ') + lab(c) + ' ' + (x[tool || 'guide'] || '') : 'Chapter';
   };
   var CV = {}, CA = {};   // chapter views and what runs after each
   VIEWS.c = function (n, tool, target) {
@@ -313,8 +321,8 @@ window.CBB_STUDY = function (app) {
       return '<li class="skill"><button type="button" class="skill__b" data-act="skill" data-id="' + id + '" aria-pressed="' + !!m[id] + '" aria-label="' + esc(s.text) + '">' + icon('check', 'skill__ico') + '</button><span class="skill__t">' + fmt(s.text) + pg(s.page) + '</span></li>';
     }).join('') + '</ul>';
   }
-  function tipCard(x, showCh) { return '<div class="card tip" id="tip-' + x.id + '"><p class="card__k">' + icon('bulb', 'tip__i') + '<span>' + esc(x.title) + '</span></p><p>' + fmt(x.text) + '</p><p class="tip__src">' + (showCh ? '<a class="pg" href="#/c/' + x.ch + '">Ch. ' + x.ch + ', p.&nbsp;' + esc(x.page) + '</a>' : pg(x.page)) + '</p></div>'; }
-  function caseCard(v, ch) { return '<div class="card vign"><p class="card__k">' + esc(v.who) + '</p><p class="vign__t">' + esc(v.title) + '</p>' + String(v.text).split(/\n+/).map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join('') + '<p class="tip__src">' + (ch ? '<a class="pg" href="#/c/' + ch + '">Ch. ' + ch + ', p.&nbsp;' + esc(v.page) + '</a>' : pg(v.page)) + '</p></div>'; }
+  function tipCard(x, showCh) { return '<div class="card tip" id="tip-' + x.id + '"><p class="card__k">' + icon('bulb', 'tip__i') + '<span>' + esc(x.title) + '</span></p><p>' + fmt(x.text) + '</p><p class="tip__src">' + (showCh ? '<a class="pg" href="#/c/' + x.ch + '">' + chSh(x.ch) + ', p.&nbsp;' + esc(x.page) + '</a>' : pg(x.page)) + '</p></div>'; }
+  function caseCard(v, ch) { return '<div class="card vign"><p class="card__k">' + esc(v.who) + '</p><p class="vign__t">' + esc(v.title) + '</p>' + String(v.text).split(/\n+/).map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join('') + '<p class="tip__src">' + (ch ? '<a class="pg" href="#/c/' + ch + '">' + chSh(ch) + ', p.&nbsp;' + esc(v.page) + '</a>' : pg(v.page)) + '</p></div>'; }
   function prepostHTML(c) {
     var qs = preQs(c); if (qs.length < 3) return '';
     var pp = (store.get('prepost', null) || {})[c.n] || {};
@@ -337,18 +345,18 @@ window.CBB_STUDY = function (app) {
         '<div class="prose">' + arr(s.blocks).map(function (b) { return blockHTML(b, used); }).join('') + '</div>' + checksHTML(s) + '<p class="no-print">' + readBtn(c, s, rd[s.id]) + '</p></section>';
     });
     if (arr(c.tips).length) { entries.push({ id: 's-x-tips', h: 'Clinical tips' }); inner += '<section class="note" id="s-x-tips"><h2>Clinical tips</h2><div class="stack">' + TIPS.filter(function (x) { return x.ch === c.n; }).map(function (x) { return tipCard(x); }).join('') + '</div></section>'; }
-    if (arr(c.cases).length) { entries.push({ id: 's-x-cases', h: 'Clients in this chapter' }); inner += '<section class="note" id="s-x-cases"><h2>Clients in this chapter</h2><div class="stack">' + c.cases.map(function (v) { return caseCard(v); }).join('') + '</div><p><a class="btn" href="#/clients">Follow Abe and Maria through the book</a></p></section>'; }
+    if (arr(c.cases).length) { entries.push({ id: 's-x-cases', h: 'Clients in this ' + chKind(c).toLowerCase() }); inner += '<section class="note" id="s-x-cases"><h2>Clients in this ' + chKind(c).toLowerCase() + '</h2><div class="stack">' + c.cases.map(function (v) { return caseCard(v); }).join('') + '</div><p><a class="btn" href="#/clients">Follow Abe and Maria through the book</a></p></section>'; }
     if (arr(c.skills).length) { entries.push({ id: 's-x-skills', h: 'Can you do this?' }); inner += '<section class="note" id="s-x-skills"><h2>Can you do this?</h2><p class="muted">Tick a skill once you have tried it, on yourself, in role-play or with a client under supervision.</p>' + skillsHTML(c) + '</section>'; }
     var i = CH.indexOf(c), prev = CH[i - 1], next = CH[i + 1], after = BOOK.chapters.filter(function (x) { return x.n === c.n + 1; })[0];
     var sheets = /worksheet|thought record|diagram|write-up/i.test(arr(c.sections).map(function (s) { return arr(s.blocks).map(blockText).join(' '); }).join(' '));
     return page(chHead(c) + toolbar(c, 'guide') +
       '<p class="lead">' + esc(c.strapline) + '</p>' +
       '<div class="ch-prog"><p class="row__meta" data-ch-prog>' + readCount(c) + ' of ' + n + ' sections read</p><div data-ch-bar>' + meter(pct(readCount(c), n)) + '</div></div>' +
-      (arr(c.objectives).length ? '<div class="callout callout--good"><p class="callout__title">After this chapter you can</p><ul class="tight">' + c.objectives.map(function (o) { return '<li>' + fmt(o) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (arr(c.objectives).length ? '<div class="callout callout--good"><p class="callout__title">After this ' + chKind(c).toLowerCase() + ' you can</p><ul class="tight">' + c.objectives.map(function (o) { return '<li>' + fmt(o) + '</li>'; }).join('') + '</ul></div>' : '') +
       prepostHTML(c) + secBlock(entries, inner +
         '<div class="callout callout--box"><p class="callout__title">Finished reading?</p><p>Take the <a href="#/c/' + c.n + '/post">post-test</a>, then keep the facts with the <a href="#/c/' + c.n + '/cards">flashcards</a>.' + (sheets ? ' The official worksheets and the session videos that go with the book are free at <a href="' + BOOK.resources + '" target="_blank" rel="noopener">beckinstitute.org/CBTresources</a>.' : '') + '</p></div>' +
-        '<nav class="pn no-print" aria-label="Previous and next chapter">' + (prev ? '<a class="mini" href="#/c/' + prev.n + '"><span class="mini__k">Previous</span><span class="mini__t">' + esc(prev.n + '. ' + prev.title) + '</span></a>' : '<span></span>') +
-          (next ? '<a class="mini mini--r" href="#/c/' + next.n + '"><span class="mini__k">Next</span><span class="mini__t">' + esc(next.n + '. ' + next.title) + '</span></a>' : after ? '<div class="mini mini--r mini--soon"><span class="mini__k">Coming next</span><span class="mini__t">' + esc(after.n + '. ' + after.title) + '</span></div>' : '') + '</nav>'), 'page--guide');
+        '<nav class="pn no-print" aria-label="Previous and next chapter">' + (prev ? '<a class="mini" href="#/c/' + prev.n + '"><span class="mini__k">Previous</span><span class="mini__t">' + esc(lab(prev) + '. ' + prev.title) + '</span></a>' : '<span></span>') +
+          (next ? '<a class="mini mini--r" href="#/c/' + next.n + '"><span class="mini__k">Next</span><span class="mini__t">' + esc(lab(next) + '. ' + next.title) + '</span></a>' : after ? '<div class="mini mini--r mini--soon"><span class="mini__k">Coming next</span><span class="mini__t">' + esc(after.n + '. ' + after.title) + '</span></div>' : '') + '</nav>'), 'page--guide');
   };
   CA.guide = function (c, target) {
     startSpy(function (id) { var m = /^s-(s\d+)$/.exec(id); if (m) noteVisit(c, m[1]); });
@@ -375,7 +383,7 @@ window.CBB_STUDY = function (app) {
   main.addEventListener('keydown', function (e) { var s = (e.key === 'Enter' || e.key === ' ') && e.target.closest('.hy.is-hidden strong'); if (s) { e.preventDefault(); hyReveal(s); } });
   CV.hy = function (c) {
     noteVisit(c);
-    return page(chHead(c, 'High yield: the must-know facts, book pages ' + rng(c.pages)) + toolbar(c, 'hy') + hyBar() +
+    return page(chHead(c, 'High yield: the must-know facts, book ' + (/–/.test(c.pages) ? 'pages ' : 'page ') + rng(c.pages)) + toolbar(c, 'hy') + hyBar() +
       '<div class="hy">' + hyTopics(c).map(function (g) { return '<section class="card hy__c"><h2>' + esc(g.topic) + '</h2><ul class="tight">' + g.items.map(function (x) { return hyLi(c, x); }).join('') + '</ul></section>'; }).join('') + '</div>' + pdfBox('hy', c.n));
   };
   CA.hy = function (c, target) { hyApply(main); if (target) goTo('hy-' + c.n + '-' + target, true); };
@@ -394,7 +402,7 @@ window.CBB_STUDY = function (app) {
   function pdfBox(kind, n) {
     var p = pdfPrefs(), all = n === 'all';
     return '<section class="card pdf no-print" id="pdf"><p class="blk__t">' + (kind === 'hy' ? 'High-yield PDF' + (all ? ', all chapters' : '') : 'Tagalog sheet PDF') + '</p><p class="muted">' +
-      (kind === 'hy' ? (all ? 'Every ready chapter in one file, each starting on a new page.' : 'A clean two-column sheet of this chapter.') + ' The worksheet leaves a line for every bold fact.' : 'Concepts, phrases and the worked example, marked as a draft for review.') + '</p><div class="pdf__row">' +
+      (kind === 'hy' ? (all ? 'Every ready chapter in one file, each starting on a new page.' : 'A clean two-column sheet of this ' + (chOf(n).label ? 'appendix' : 'chapter') + '.') + ' The worksheet leaves a line for every bold fact.' : 'Concepts, phrases and the worked example, marked as a draft for review.') + '</p><div class="pdf__row">' +
       '<div><p class="mini__k">Paper</p>' + seg('pdfPaper', [['a4', 'A4'], ['letter', 'Letter']], p.paper) + '</div>' + (kind === 'hy' ? '<div><p class="mini__k">Version</p>' + seg('pdfMode', [['key', 'Answer key'], ['blank', 'Fill-in worksheet']], p.mode) + '</div>' : '') +
       '</div><p class="actions"><button type="button" class="btn btn--solid" data-act="pdf" data-kind="' + kind + '" data-n="' + n + '">Create PDF</button> <span class="muted" role="status" data-pdf-msg></span></p></section>';
   }
@@ -414,16 +422,16 @@ window.CBB_STUDY = function (app) {
   function pdfText(s) { return String(s == null ? '' : s).replace(/₱\s*/g, 'PHP ').replace(/✓/g, '•').replace(/\s+/g, ' ').trim(); }
   function pdfSpec(kind, n, p) {
     var list = n === 'all' ? CH : [chOf(n)], blank = kind === 'hy' && p.mode === 'blank';
-    var spec = { paper: p.paper, blank: blank, footer: app.ATTRIBUTION, footer2: CITE + (kind === 'tl' ? ' Draft Tagalog, for review.' : ''), minPt: 8.5, maxPt: 10.5, title: kind === 'tl' ? 'Tagalog sheet, Chapter ' + n : 'High yield, ' + (n === 'all' ? 'all chapters' : 'Chapter ' + n) };
+    var spec = { paper: p.paper, blank: blank, footer: app.ATTRIBUTION, footer2: CITE + (kind === 'tl' ? ' Draft Tagalog, for review.' : ''), minPt: 8.5, maxPt: 10.5, title: kind === 'tl' ? 'Tagalog sheet, ' + chNo(chOf(n)) : 'High yield, ' + (n === 'all' ? 'all chapters' : chNo(chOf(n))) };
     if (n === 'all') spec.fontSize = 9.5; else spec.maxPages = 2;
     spec.chapters = list.map(function (c) {
-      var o = { title: chName(c), source: ['Beck JS, CBT: Basics and Beyond, 3rd ed.', 'Book pages ' + c.pages] };
+      var o = { title: chName(c), source: ['Beck JS, CBT: Basics and Beyond, 3rd ed.', (/–/.test(c.pages) ? 'Book pages ' : 'Book page ') + c.pages] };
       if (kind === 'hy') {
         o.kicker = 'High-yield ' + (blank ? 'worksheet' : 'answer key'); o.running = chName(c) + ' (high yield)';
         o.topics = hyTopics(c).map(function (g) { return { topic: pdfText(g.topic), items: g.items.map(function (x) { return pdfText(x.text) + ' (p. ' + x.page + ')'; }) }; });
       } else {
         var x = c.tagalog, ex = x.example || {};
-        o.kicker = 'Tagalog sheet · Draft Tagalog, for review'; o.title = pdfText(x.title); o.source = [chName(c)].concat(o.source); o.running = 'Chapter ' + c.n + ': Tagalog sheet (draft, for review)';
+        o.kicker = 'Tagalog sheet · Draft Tagalog, for review'; o.title = pdfText(x.title); o.source = [chName(c)].concat(o.source); o.running = chNo(c) + ': Tagalog sheet (draft, for review)';
         o.topics = [
           { topic: 'Mga konsepto (concepts)', items: arr(x.concepts).map(function (y) { return pdfText('**' + y.tl + '** (' + y.en + '): ' + y.say); }) },
           { topic: 'Mga puwedeng sabihin (phrases)', items: arr(x.phrases).map(function (y) { return pdfText('**' + y.tl + '** ' + y.en + ' *(' + y.use + ')*'); }) },
@@ -440,7 +448,7 @@ window.CBB_STUDY = function (app) {
     btn.disabled = true; msg.textContent = 'Creating…';
     return loadPdf().then(function (P) {
       return P.generate(pdfSpec(kind, n, p)).then(function (r) {
-        var name = 'CBT-Basics-' + (n === 'all' ? 'all-chapters' : 'Ch' + n) + (kind === 'tl' ? '-Tagalog' : '-high-yield' + (p.mode === 'blank' ? '-worksheet' : '')) + '.pdf';
+        var name = 'CBT-Basics-' + (n === 'all' ? 'all-chapters' : chOf(n).label ? 'Appendix-' + chOf(n).label : 'Ch' + n) + (kind === 'tl' ? '-Tagalog' : '-high-yield' + (p.mode === 'blank' ? '-worksheet' : '')) + '.pdf';
         P.save(r.blob, name);
         msg.textContent = 'Saved ' + name + ' (' + plural(r.pages, 'page') + '). Look in your downloads.';
       });
@@ -468,7 +476,7 @@ window.CBB_STUDY = function (app) {
     }
     var c = FC.queue[FC.i], s = SRS[c.id];
     bx.innerHTML = '<div class="tally"><span>' + (FC.i + 1) + ' / ' + FC.queue.length + '</span><div class="tally__bar"><span class="tally__known" style="width:' + pct(FC.i, FC.queue.length) + '%"></span></div></div>' +
-      '<div class="fcard' + (FC.flipped ? ' is-flipped' : '') + '"' + (FC.flipped ? '' : ' data-act="fc-flip" tabindex="0" role="button" aria-label="Show answer"') + '><div class="fcard__top"><span class="fcard__tag">Ch. ' + c.ch + ' · ' + esc((TAGS.filter(function (x) { return x[0] === c.tag; })[0] || ['', 'Card'])[1]) + '</span><span>' + (s ? 'Seen before' : 'New') + '</span></div>' +
+      '<div class="fcard' + (FC.flipped ? ' is-flipped' : '') + '"' + (FC.flipped ? '' : ' data-act="fc-flip" tabindex="0" role="button" aria-label="Show answer"') + '><div class="fcard__top"><span class="fcard__tag">' + chSh(c.ch) + ' · ' + esc((TAGS.filter(function (x) { return x[0] === c.tag; })[0] || ['', 'Card'])[1]) + '</span><span>' + (s ? 'Seen before' : 'New') + '</span></div>' +
       '<p class="fcard__q">' + fmt(c.q) + '</p>' + (FC.flipped ? '<div class="fcard__a" role="status"><p>' + fmt(c.a) + pg(c.page) + '</p></div>' : '<p class="fcard__hint">Say the answer, then tap to check.</p>') + '</div>' +
       (FC.flipped ? '<div class="rate">' + [[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']].map(function (r) {
         return '<button type="button" class="btn rate__b rate__b--' + r[0] + '" data-act="fc-rate" data-g="' + r[0] + '"><span>' + r[1] + '</span><small>' + ivLabel(srsNext(s, r[0]).i) + '</small></button>';
@@ -499,12 +507,12 @@ window.CBB_STUDY = function (app) {
     var k = counts('all', fcTag()), n = k.due + k.newNow;
     return page(head('Review', 'Spaced repetition: cards you find hard come back sooner. Up to ' + NEW_PER_DAY + ' new cards a day.') +
       '<div class="card today"><div><p class="mini__k">Today</p><p class="today__n">' + plural(n, 'card') + '</p><p class="muted">' + k.due + ' due · ' + k.newNow + ' new · ' + k.learned + ' of ' + k.total + ' learned</p></div>' + (n ? '<a class="btn btn--solid" href="#/review/go">Start review</a>' : '<a class="btn" href="#/review/all">Go through every card</a>') + '</div>' + tagBar() +
-      '<h2>By chapter</h2><div class="stack">' + CH.map(function (c) { var x = counts(c.n, fcTag()); return '<a class="row row--sm" href="#/c/' + c.n + '/cards"><span class="row__n">' + c.n + '</span><span><h3>' + esc(c.title) + '</h3><p class="row__meta">' + x.due + ' due · ' + x.fresh + ' new · ' + x.learned + ' of ' + x.total + ' learned</p></span></a>'; }).join('') + '</div>', 'page--col');
+      '<h2>By chapter</h2><div class="stack">' + CH.map(function (c) { var x = counts(c.n, fcTag()); return '<a class="row row--sm" href="#/c/' + c.n + '/cards"><span class="row__n">' + lab(c) + '</span><span><h3>' + esc(c.title) + '</h3><p class="row__meta">' + x.due + ' due · ' + x.fresh + ' new · ' + x.learned + ' of ' + x.total + ' learned</p></span></a>'; }).join('') + '</div>', 'page--col');
   };
   AFTER.review = fcPaint;
   CV.cards = function (c, x) {
     noteVisit(c); fcStart(c.n, x === 'all' ? 'all' : '', x && x !== 'all' ? x : '');
-    return page(chHead(c, x === 'all' ? 'Every flashcard in this chapter, shuffled' : 'Flashcards: due cards first, then new ones') + toolbar(c, 'cards') + '<div class="col">' + tagBar() + '<div id="fc"></div></div>');
+    return page(chHead(c, x === 'all' ? 'Every flashcard in this ' + chKind(c).toLowerCase() + ', shuffled' : 'Flashcards: due cards first, then new ones') + toolbar(c, 'cards') + '<div class="col">' + tagBar() + '<div id="fc"></div></div>');
   };
   CA.cards = fcPaint;
 
@@ -522,7 +530,7 @@ window.CBB_STUDY = function (app) {
     var cur = MCQ.queue[MCQ.i], it = cur.it, shown = MCQ.picked !== null && !pre;
     var cf = '<div class="conf" role="group" aria-label="How sure are you? Optional"><span class="conf__l">How sure are you? <small>Optional</small></span>' + CONF.map(function (x) { return '<button type="button" class="filter" data-act="mcq-conf" data-c="' + x[0] + '" aria-pressed="' + (MCQ.conf === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     bx.innerHTML = '<div class="tally"><span>' + (MCQ.i + 1) + ' / ' + total + '</span><div class="tally__bar"><span class="tally__known" style="width:' + pct(MCQ.i, total) + '%"></span></div></div>' +
-      '<div class="q-card"><p class="q-card__tag">Chapter ' + it.ch + '</p><p class="q-card__q">' + fmt(it.q) + '</p>' + (shown || pre ? '' : cf) + '<div class="opts">' + cur.order.map(function (oi, pos) {
+      '<div class="q-card"><p class="q-card__tag">' + chNo(chOf(it.ch)) + '</p><p class="q-card__q">' + fmt(it.q) + '</p>' + (shown || pre ? '' : cf) + '<div class="opts">' + cur.order.map(function (oi, pos) {
         var cls = shown ? (oi === it.answer ? ' is-correct' : oi === MCQ.picked ? ' is-wrong' : '') : oi === MCQ.picked ? ' is-picked' : '', no = shown && oi !== it.answer ? it.whyNot[oi] : '';
         return '<button type="button" class="opt' + cls + '" data-act="mcq-pick" data-o="' + oi + '"' + (shown ? ' disabled' : '') + (pre ? ' aria-pressed="' + (oi === MCQ.picked) + '"' : '') + '><span class="opt__k">' + 'ABCD'.charAt(pos) + '</span><span>' + fmt(it.options[oi]) + (no ? '<small class="opt__no">' + fmt(no) + '</small>' : '') + '</span></button>';
       }).join('') + '</div>' + (shown ? whyHTML(it) : '') + '</div>' +
@@ -585,7 +593,7 @@ window.CBB_STUDY = function (app) {
       '<div class="stack"><a class="row row--sm" href="#/quiz/all"><span class="row__n">' + icon('quiz') + '</span><span><h3>Mixed quiz</h3><p class="row__meta">' + rightCount(QUIZ) + ' of ' + QUIZ.length + ' answered right' + (b === undefined ? '' : ' · best ' + b + '%') + '</p></span></a>' +
       '<a class="row row--sm" href="#/mistakes"><span class="row__n">' + icon('redo') + '</span><span><h3>Mistakes</h3><p class="row__meta">' + (m ? plural(m, 'question') + ' to get right' : 'Nothing to fix') + '</p></span></a></div>' +
       (s && s[0] + s[1] >= 5 ? '<p class="muted">When you said you were sure, you were right ' + pct(s[0], s[0] + s[1]) + '% of the time.</p>' : '') +
-      '<h2>By chapter</h2><div class="stack">' + CH.map(function (c) { var qs = chQuiz(c.n), x = best(c.n); return '<a class="row row--sm" href="#/c/' + c.n + '/quiz"><span class="row__n">' + c.n + '</span><span><h3>' + esc(c.title) + '</h3><p class="row__meta">' + rightCount(qs) + ' of ' + qs.length + ' answered right' + (x === undefined ? '' : ' · best ' + x + '%') + '</p></span></a>'; }).join('') + '</div>', 'page--col');
+      '<h2>By chapter</h2><div class="stack">' + CH.map(function (c) { var qs = chQuiz(c.n), x = best(c.n); return '<a class="row row--sm" href="#/c/' + c.n + '/quiz"><span class="row__n">' + lab(c) + '</span><span><h3>' + esc(c.title) + '</h3><p class="row__meta">' + rightCount(qs) + ' of ' + qs.length + ' answered right' + (x === undefined ? '' : ' · best ' + x + '%') + '</p></span></a>'; }).join('') + '</div>', 'page--col');
   };
   AFTER.quiz = mcqPaint;
   CV.quiz = function (c, first) { noteVisit(c); startQuiz(c.n, first); return page(chHead(c, 'Quiz: ten questions a round') + toolbar(c, 'quiz') + '<div class="col"><div id="mcq"></div></div>'); };
@@ -601,7 +609,7 @@ window.CBB_STUDY = function (app) {
     return page(head('Mistakes', 'Quiz and post-test questions you got wrong. A question leaves the pile when you answer it right.', ['#/quiz', 'Quiz']) +
       (qs.length ? '<p class="actions"><a class="btn btn--solid" href="#/mistakes/go">Practise ' + (qs.length > 10 ? 'ten of ' : '') + plural(qs.length, 'question') + '</a></p><div>' + qs.map(function (q) {
         var sl = secLink(q);
-        return '<details class="iv"><summary>' + fmt(q.q) + ' <span class="pg">Ch. ' + q.ch + (m[q.id].n > 1 ? ', missed ' + m[q.id].n + ' times' : '') + (m[q.id].sure ? ', you were sure' : '') + '</span></summary><p><strong>' + fmt(q.options[q.answer]) + '.</strong> ' + fmt(q.why) + pg(q.page) + '</p>' + (sl ? '<p><a href="' + sl.href + '">Read “' + esc(sl.title) + '” in the guide</a></p>' : '') + '</details>';
+        return '<details class="iv"><summary>' + fmt(q.q) + ' <span class="pg">' + chSh(q.ch) + (m[q.id].n > 1 ? ', missed ' + m[q.id].n + ' times' : '') + (m[q.id].sure ? ', you were sure' : '') + '</span></summary><p><strong>' + fmt(q.options[q.answer]) + '.</strong> ' + fmt(q.why) + pg(q.page) + '</p>' + (sl ? '<p><a href="' + sl.href + '">Read “' + esc(sl.title) + '” in the guide</a></p>' : '') + '</details>';
       }).join('') + '</div>' : '<div class="empty"><h2>Nothing to fix</h2><p>Questions you miss in a quiz or a post-test will wait for you here.</p><p><a class="btn btn--solid" href="#/quiz">Take a quiz</a></p></div>'), 'page--col');
   };
   AFTER.mistakes = mcqPaint;
@@ -626,7 +634,7 @@ window.CBB_STUDY = function (app) {
 
   /* ---------- Chapter filter shared by glossary, tips and skills ---------- */
   var FILTER = {};
-  function chFilter(key) { var cur = FILTER[key] || 0; return '<div class="filters" role="group" aria-label="Chapter"><button type="button" class="filter" data-act="ch-filter" data-k="' + key + '" data-v="0" aria-pressed="' + !cur + '">All chapters</button>' + CH.map(function (c) { return '<button type="button" class="filter" data-act="ch-filter" data-k="' + key + '" data-v="' + c.n + '" aria-pressed="' + (cur === c.n) + '" title="' + esc(c.title) + '">Ch. ' + c.n + '</button>'; }).join('') + '</div>'; }
+  function chFilter(key) { var cur = FILTER[key] || 0; return '<div class="filters" role="group" aria-label="Chapter"><button type="button" class="filter" data-act="ch-filter" data-k="' + key + '" data-v="0" aria-pressed="' + !cur + '">All chapters</button>' + CH.map(function (c) { return '<button type="button" class="filter" data-act="ch-filter" data-k="' + key + '" data-v="' + c.n + '" aria-pressed="' + (cur === c.n) + '" title="' + esc(c.title) + '">' + chSh(c.n) + '</button>'; }).join('') + '</div>'; }
 
   /* ---------- Glossary ---------- */
   TITLES.glossary = 'Glossary';
@@ -637,7 +645,7 @@ window.CBB_STUDY = function (app) {
       '<p><label class="lbl" for="gl-q">Find a term</label><input class="field" id="gl-q" type="search" autocomplete="off" placeholder="Type part of a term" value="' + esc(q) + '"></p>' + chFilter('gloss') +
       '<p class="muted" id="gl-n" role="status"></p><dl class="gloss">' + list.map(function (g) {
         var u = (f && g.uses.filter(function (x) { return x.ch === f; })[0]) || g.uses[0];
-        return '<div class="gloss__i" data-t="' + esc((g.term + ' ' + u.def).toLowerCase()) + '"><dt>' + esc(g.term) + '</dt><dd>' + fmt(u.def) + ' ' + g.uses.map(function (x) { return '<a class="pg" href="#/c/' + x.ch + '">Ch. ' + x.ch + ', p.&nbsp;' + esc(x.page) + '</a>'; }).join(' ') + '</dd></div>';
+        return '<div class="gloss__i" data-t="' + esc((g.term + ' ' + u.def).toLowerCase()) + '"><dt>' + esc(g.term) + '</dt><dd>' + fmt(u.def) + ' ' + g.uses.map(function (x) { return '<a class="pg" href="#/c/' + x.ch + '">' + chSh(x.ch) + ', p.&nbsp;' + esc(x.page) + '</a>'; }).join(' ') + '</dd></div>';
       }).join('') + '</dl>', 'page--col');
   };
   AFTER.glossary = function () {
@@ -681,9 +689,9 @@ window.CBB_STUDY = function (app) {
   VIEWS.tagalog = function () {
     var all = []; CH.forEach(function (c) { arr((c.tagalog || {}).concepts).forEach(function (x, i) { all.push({ x: x, n: c.n, i: i }); }); });
     return page(head('Tagalog', 'Explain CBT to patients and families in Tagalog: the concepts, what to say, and a worked example for each chapter.') + draft() +
-      '<div class="stack">' + CH.filter(function (c) { return c.tagalog; }).map(function (c) { return '<a class="row row--sm" href="#/c/' + c.n + '/tagalog"><span class="row__n">' + c.n + '</span><span><h3 lang="fil">' + esc(c.tagalog.title) + '</h3><p class="row__meta">' + esc(c.title) + ' · ' + plural(arr(c.tagalog.concepts).length, 'concept') + ', ' + plural(arr(c.tagalog.phrases).length, 'phrase') + '</p></span></a>'; }).join('') + '</div>' +
+      '<div class="stack">' + CH.filter(function (c) { return c.tagalog; }).map(function (c) { return '<a class="row row--sm" href="#/c/' + c.n + '/tagalog"><span class="row__n">' + lab(c) + '</span><span><h3 lang="fil">' + esc(c.tagalog.title) + '</h3><p class="row__meta">' + esc(c.title) + ' · ' + plural(arr(c.tagalog.concepts).length, 'concept') + ', ' + plural(arr(c.tagalog.phrases).length, 'phrase') + '</p></span></a>'; }).join('') + '</div>' +
       '<h2>All concepts</h2><p><label class="lbl" for="gl-q">Find a concept, in Tagalog or English</label><input class="field" id="gl-q" type="search" autocomplete="off" placeholder="Type part of a word"></p><p class="muted" id="gl-n" role="status"></p><dl class="gloss">' +
-      all.map(function (o) { return '<div class="gloss__i" data-t="' + esc((o.x.tl + ' ' + o.x.en + ' ' + o.x.say).toLowerCase()) + '"><dt lang="fil">' + esc(o.x.tl) + '</dt><dd>' + esc(o.x.en) + ' <a class="pg" href="#/c/' + o.n + '/tagalog/' + (o.i + 1) + '">Ch. ' + o.n + '</a></dd></div>'; }).join('') + '</dl>', 'page--col');
+      all.map(function (o) { return '<div class="gloss__i" data-t="' + esc((o.x.tl + ' ' + o.x.en + ' ' + o.x.say).toLowerCase()) + '"><dt lang="fil">' + esc(o.x.tl) + '</dt><dd>' + esc(o.x.en) + ' <a class="pg" href="#/c/' + o.n + '/tagalog/' + (o.i + 1) + '">' + chSh(o.n) + '</a></dd></div>'; }).join('') + '</dl>', 'page--col');
   };
   AFTER.tagalog = AFTER.glossary;
   CV.tagalog = function (c) {
@@ -715,8 +723,8 @@ window.CBB_STUDY = function (app) {
     var c = chOf(id); if (!c) return null;
     if (c._pm) return c._pm;
     var checks = {}; arr(c.sections).forEach(function (s) { checks[s.id] = arr(s.checks); });
-    var o = { id: String(c.n), number: c.n, title: c.title, short: c.short, pages: c.pages,
-      guide: { intro: c.strapline, objectives: c.objectives, parts: [{ title: 'In this chapter', sections: arr(c.sections).map(function (s) { return { id: s.id, title: s.title, pages: s.pages, blocks: arr(s.blocks).map(presentBlock) }; }) }] },
+    var o = { id: String(c.n), number: lab(c), kind: chKind(c), title: c.title, short: c.short, pages: c.pages,
+      guide: { intro: c.strapline, objectives: c.objectives, parts: [{ title: c.label ? 'In this appendix' : 'In this chapter', sections: arr(c.sections).map(function (s) { return { id: s.id, title: s.title, pages: s.pages, blocks: arr(s.blocks).map(presentBlock) }; }) }] },
       highYield: hyTopics(c).map(function (g) { return { topic: g.topic, items: g.items.map(function (x) { return x.text; }) }; }),
       cases: arr(c.quiz).map(function (q) { return { q: q.q, choices: q.options, answer: q.answer, why: q.why, tag: 'What would you do?' }; }), learning: { checks: checks } };
     Object.defineProperty(c, '_pm', { value: o });
@@ -734,7 +742,7 @@ window.CBB_STUDY = function (app) {
     store: store, esc: esc, fmt: function (s) { return fmt(s); }, plain: plain, plural: plural, LETTERS: 'ABCD', main: main, view: view, route: app.route,
     setView: function (key, html) { view.key = key; main.innerHTML = html; },
     APP: app.META.short || app.APP_NAME, BOOK: 'Beck, CBT: Basics and Beyond, 3rd ed.', ATTRIBUTION: app.ATTRIBUTION, blockHTML: slideBlock, chapter: presentChapter,
-    chapterOf: chOf, hyTopics: hyTopics, arr: arr,
+    chapterOf: chOf, chNo: chNo, hyTopics: hyTopics, arr: arr,
     present: { sub: true, short: ['callout:key', 'steps'], standard: ['callout:key', 'steps', 'list', 'table', 'case', 'callout:caution', 'callout:note'],
       foot: 'Study aid in the app’s own words, paraphrased from the book. Check the book page before you quote it.', end: 'An independent study aid. Not affiliated with or endorsed by the author, Guilford Press or the Beck Institute.' }
   };
@@ -780,9 +788,9 @@ window.CBB_STUDY = function (app) {
     var u = '#/c/' + c.n;
     add(chName(c), c.strapline + ' ' + arr(c.objectives).join(' '), u, 'Chapter');
     arr(c.sections).forEach(function (s) { add(s.title, arr(s.blocks).map(blockText).join(' '), u + '/guide/' + s.id, 'Section'); });
-    arr(c.highYield).forEach(function (h, i) { add('Ch. ' + c.n + ' high yield', h.text, u + '/hy/' + (i + 1), 'High yield'); });
+    arr(c.highYield).forEach(function (h, i) { add(chSh(c.n) + ' high yield', h.text, u + '/hy/' + (i + 1), 'High yield'); });
     arr(c.cards).forEach(function (x) { add(x.q, x.a, u + '/cards/' + x.id, 'Flashcard'); });
-    arr(c.quiz).forEach(function (x) { add('Ch. ' + c.n + ' question', x.q, u + '/quiz/' + x.id, 'Quiz'); });
+    arr(c.quiz).forEach(function (x) { add(chSh(c.n) + ' question', x.q, u + '/quiz/' + x.id, 'Quiz'); });
     arr(c.cases).forEach(function (x) { add(x.who + ': ' + x.title, x.text, u + '/guide/x-cases', 'Client'); });
     if (c.tagalog) arr(c.tagalog.concepts).forEach(function (x, i) { add(x.tl, x.en + '. ' + x.say, u + '/tagalog/' + (i + 1), 'Tagalog'); });
   });
@@ -794,7 +802,7 @@ window.CBB_STUDY = function (app) {
   return {
     leave: function () { stopSpy(); if (view.cleanup) { try { view.cleanup(); } catch (e) { /* already gone */ } view.cleanup = null; } view.key = null; FC = null; MCQ = null; },
     meta: {
-      chapters: function () { return CH.length + ' of ' + BOOK.chapters.length + ' ready'; },
+      chapters: function () { return CH.filter(function (c) { return !c.label; }).length + ' of ' + BOOK.chapters.length + ' ready'; },
       review: function () { var k = counts('all', ''); return k.due + ' due · ' + k.newNow + ' new'; },
       quiz: function () { return rightCount(QUIZ) + ' of ' + QUIZ.length + ' right'; },
       hy: function () { return 'Hide facts · PDF'; },
