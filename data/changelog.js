@@ -4,6 +4,15 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.1.1',
+    date: '2026-12-25',
+    title: 'Two Labs items restored',
+    summary: 'Two “Which category?” items are back in the wording that follows the book’s list of worthless core beliefs.',
+    items: [
+      { type: 'correction', text: 'Beliefs lab, Which category?: two worthless-category items again use the fuller wording from the book’s list of core beliefs (p. 33).', href: '#/labs/beliefs/category' }
+    ]
+  },
+  {
     version: '1.1.0',
     date: '2026-12-25',
     title: 'Labs: practise the skills',

@@ -4,7 +4,7 @@ A study app for psychiatry residents, built chapter by chapter from *Cognitive B
 
 Plain HTML, CSS and JavaScript. No build step, no accounts, no tracking. It runs on GitHub Pages and works offline after the first visit.
 
-**Version 1.1.0** adds the Labs: 90 practice items in eight drills (automatic thoughts and beliefs) and a conceptualization studio with six cases to build and a blank diagram. The whole book is in the app: Chapters 1 to 22 and Appendices B to D. Appendix A is a list of resources, so its row opens the Beck Institute resource page.
+**Version 1.1** adds the Labs: 90 practice items in eight drills (automatic thoughts and beliefs) and a conceptualization studio with six cases to build and a blank diagram. The whole book is in the app: Chapters 1 to 22 and Appendices B to D. Appendix A is a list of resources, so its row opens the Beck Institute resource page.
 
 ## What's in each chapter
 

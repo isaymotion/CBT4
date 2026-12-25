@@ -1368,7 +1368,7 @@ window.CBB_LABS = {
       },
       {
        "id": "lb-category-07",
-       "q": "A man recovering from a drinking problem says, 'I'm toxic. I only do harm to the people near me.' Which category is this?",
+       "q": "A man recovering from a drinking problem says, 'I'm toxic. I only do harm to the people near me. I don't deserve to live.' Which category is this?",
        "options": [
         "Helpless",
         "Unlovable",
@@ -1376,7 +1376,7 @@ window.CBB_LABS = {
         "Not clear yet: ask what it means"
        ],
        "answer": 2,
-       "why": "Seeing oneself as toxic or dangerous to others is listed under worthlessness.",
+       "why": "Being toxic, dangerous and undeserving of life is listed under worthlessness.",
        "whyNot": [
         "The theme is harm and badness, not failing at tasks.",
         "His focus is the harm he does, not whether he can be loved.",
@@ -1444,7 +1444,7 @@ window.CBB_LABS = {
       },
       {
        "id": "lb-category-11",
-       "q": "A man says, 'There is something evil in me. I am dangerous to other people.' Which category is this?",
+       "q": "A mother says, 'I am evil. I am a danger to my own children.' Which category is this?",
        "options": [
         "Helpless",
         "Unlovable",
