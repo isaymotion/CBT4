@@ -4,6 +4,21 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.0.2',
+    date: '2026-12-25',
+    title: 'Chapters 13 to 18',
+    summary: 'Six more chapters: emotions, evaluating and responding to automatic thoughts, mindfulness, and identifying and modifying beliefs.',
+    items: [
+      { type: 'content', text: 'Chapter 13, Emotions: naming and rating emotions, and telling them apart from thoughts.', href: '#/c/13' },
+      { type: 'content', text: 'Chapter 14, Evaluating Automatic Thoughts: Socratic questions, cognitive distortions, and what to do when a thought is true.', href: '#/c/14' },
+      { type: 'content', text: 'Chapter 15, Responding to Automatic Thoughts: therapy notes, thought worksheets, and what to try when they do not help.', href: '#/c/15' },
+      { type: 'content', text: 'Chapter 16, Integrating Mindfulness into CBT: before, during and after a mindfulness exercise, and the AWARE technique.', href: '#/c/16' },
+      { type: 'content', text: 'Chapter 17, Introduction to Beliefs: core and intermediate beliefs, modes, and the downward arrow.', href: '#/c/17' },
+      { type: 'content', text: 'Chapter 18, Modifying Beliefs: strengthening adaptive beliefs and ten ways to weaken negative ones.', href: '#/c/18' },
+      { type: 'content', text: 'Tagalog concepts, phrases and a worked example for each new chapter (draft, pending review).', href: '#/tagalog' }
+    ]
+  },
+  {
     version: '1.0.1',
     date: '2026-12-25',
     title: 'Chapters 7 to 12',

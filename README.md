@@ -4,7 +4,7 @@ A study app for psychiatry residents, built chapter by chapter from *Cognitive B
 
 Plain HTML, CSS and JavaScript. No build step, no accounts, no tracking. It runs on GitHub Pages and works offline after the first visit.
 
-**Version 1.0.1** covers Chapters 1 to 12. Chapters 13 to 22 and Appendices A to D are listed as "Coming".
+**Version 1.0.2** covers Chapters 1 to 18. Chapters 19 to 22 and Appendices A to D are listed as "Coming".
 
 ## What's in each chapter
 
@@ -49,7 +49,7 @@ js/skins.js             shared, do not change
 js/offline.js           shared, do not change
 js/tour.js              shared, do not change
 data/chapters.js        the book's table of contents
-data/ch01.js … ch12.js  study content, one file per chapter
+data/ch01.js … ch18.js  study content, one file per chapter
 data/howto.js           How to Use topics and tour steps
 data/changelog.js       What's new
 data/app-meta.js, hospital.js, strings.js
@@ -67,9 +67,9 @@ icons/                  app icons
 
 ## How to add a chapter
 
-1. Put the new file in `data/`, for example `data/ch13.js`. It pushes one chapter object onto `window.CBB_CHAPTERS`, in the same shape as `data/ch01.js`.
-2. Add its line in `index.html`, under the other chapter files: `<script src="data/ch13.js"></script>`
-3. Add `'./data/ch13.js'` to `CORE` in `sw.js`.
+1. Put the new file in `data/`, for example `data/ch19.js`. It pushes one chapter object onto `window.CBB_CHAPTERS`, in the same shape as `data/ch01.js`.
+2. Add its line in `index.html`, under the other chapter files: `<script src="data/ch19.js"></script>`
+3. Add `'./data/ch19.js'` to `CORE` in `sw.js`.
 
 The chapter list, cards, quizzes, glossary, search, Tagalog, PDFs, slides and Listen pick it up by themselves. Then do the release steps below. The About page counts the ready chapters by itself.
 
